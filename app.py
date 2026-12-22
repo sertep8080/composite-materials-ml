@@ -10,6 +10,7 @@ import pandas as pd
 import numpy as np
 import joblib
 
+# --- Загрузка артефактов ---
 @st.cache_resource
 def load_artifacts():
     scaler = joblib.load('model_artifacts/scaler.pkl')
@@ -20,17 +21,34 @@ def load_artifacts():
 try:
     scaler, feature_cols, metadata = load_artifacts()
 except Exception as e:
-    st.error(f"Ошибка загрузки артефактов: {e}. Убедитесь, что ноутбук выполнен и папка model_artifacts загружена в репозиторий.")
+    st.error(
+        f"Ошибка загрузки артефактов: {e}. "
+        "Убедитесь, что ноутбук выполнен и папка model_artifacts загружена в репозиторий."
+    )
     st.stop()
+
+# ВАЖНО: feature_cols уже не содержит Unnamed (удалены в ноутбуке до обучения scaler).
+# Не фильтруем их здесь, чтобы набор признаков совпадал с тем, на котором обучался scaler.
 
 st.title("Прогноз свойств композиционных материалов")
 st.markdown("Введите характеристики компонентов композита для получения прогноза.")
 
-# Выбор целевой переменной
+# --- Выбор целевой переменной ---
 target_options = metadata['targets']
 selected_target = st.selectbox("Целевая переменная для прогноза:", target_options)
 
-# Поля ввода признаков
+# --- Выбор модели (опционально: показать доступные модели для выбранной цели) ---
+available_models = [
+    key.split('__', 1)[1]
+    for key in metadata['saved_models'].keys()
+    if key.startswith(selected_target + '__')
+]
+selected_model_name = st.selectbox(
+    "Модель для прогноза:",
+    available_models if available_models else ["—"]
+)
+
+# --- Поля ввода признаков ---
 input_values = {}
 with st.form("prediction_form"):
     st.subheader("Характеристики компонентов")
@@ -38,29 +56,36 @@ with st.form("prediction_form"):
     for i, col_name in enumerate(feature_cols):
         with cols[i % 3]:
             input_values[col_name] = st.number_input(
-                label=col_name, value=0.0, step=0.1, format="%.4f"
+                label=col_name,
+                value=0.0,
+                step=0.1,
+                format="%.4f"
             )
     submitted = st.form_submit_button("Получить прогноз")
 
-
+# --- Прогноз ---
 if submitted:
     input_df = pd.DataFrame([input_values])
     input_scaled = scaler.transform(input_df[feature_cols])
-    
-    # Находим сохранённую модель для выбранной цели
-    model_path = None
-    for key, path in metadata['saved_models'].items():
-        if metadata['targets'][0] in key or selected_target in key:
-            model_path = path
-            break
-    
-    if model_path is None:
-        st.warning("Модель для выбранной цели не найдена в артефактах.")
-    else:
-        model = joblib.load(model_path)
-        prediction = model.predict(input_scaled)[0]
-        st.success(f"**Прогноз для «{selected_target}»: {prediction:.4f}**")
 
+    # Точный выбор модели по ключу "<target>__<model_name>"
+    model_key = f"{selected_target}__{selected_model_name}"
+    model_path = metadata['saved_models'].get(model_key)
+
+    if model_path is None:
+        st.warning(
+            f"Модель для «{selected_target}» / «{selected_model_name}» не найдена в артефактах."
+        )
+    else:
+        try:
+            model = joblib.load(model_path)
+            prediction = model.predict(input_scaled)[0]
+            st.success(f"**Прогноз для «{selected_target}»: {prediction:.4f}**")
+            st.info(f"Использована модель: {selected_model_name} ({model_path})")
+        except Exception as e:
+            st.error(f"Ошибка при прогнозе: {e}")
+
+# --- Инструкция в боковой панели ---
 st.sidebar.markdown("""
 ### Инструкция
 1. Установите зависимости: `pip install -r requirements.txt`
