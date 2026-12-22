@@ -23,6 +23,11 @@ except Exception as e:
     st.error(f"Ошибка загрузки артефактов: {e}. Убедитесь, что ноутбук выполнен и папка model_artifacts загружена в репозиторий.")
     st.stop()
 
+# --- Фильтрация служебных колонок Unnamed ---
+# Колонка 'Unnamed: 0_nup' появляется из-за отсутствия заголовка в X_nup.xlsx
+# и не является характеристикой композита — исключаем её из признаков.
+feature_cols = [c for c in feature_cols if 'Unnamed' not in str(c)]
+
 st.title("Прогноз свойств композиционных материалов")
 st.markdown("Введите характеристики компонентов композита для получения прогноза.")
 
@@ -41,6 +46,7 @@ with st.form("prediction_form"):
                 label=col_name, value=0.0, step=0.1, format="%.4f"
             )
     submitted = st.form_submit_button("Получить прогноз")
+
 
 if submitted:
     input_df = pd.DataFrame([input_values])
