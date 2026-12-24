@@ -28,7 +28,7 @@
 
 ## Данные
 
-Архив `hw_data_composite.zip` содержит два Excel-файла:
+Папка "data"содержит два Excel-файла:
 - `X_bp.xlsx`
 - `X_nup.xlsx`
 
@@ -42,6 +42,7 @@
 ├── composite_materials_vkr.ipynb   # ноутбук с исследованием
 ├── app.py                          # веб-приложение Streamlit
 └── model_artifacts/                # сохранённые модели и scaler
+└── data/                	    # папка с исходными данными
 ```
 
 ## Установка и запуск
@@ -49,7 +50,7 @@
 ### 1. Клонирование репозитория
 
 ```bash
-git clone https://github.com/ВАШ_ЛОГИН/composite-materials-ml.git
+git clone https://github.com/sertep8080/composite-materials-ml.git
 cd composite-materials-ml
 ```
 
@@ -66,8 +67,7 @@ jupyter notebook composite_materials_vkr.ipynb
 ```
 
 Выполняйте ячейки последовательно. Перед запуском убедитесь, что файлы
-`X_bp.xlsx` и `X_nup.xlsx` доступны по пути, указанному в БЛОКЕ 1
-(по умолчанию `Z:\DATA-SCIENCE\!ВКР`).
+`X_bp.xlsx` и `X_nup.xlsx` на ходятся в папке data рядом с ноутбуком
 
 ### 4. Запуск веб-приложения
 
@@ -77,33 +77,14 @@ streamlit run app.py
 
 Откройте браузер: `http://localhost:8501`.
 
+Или по адресу "https://composite-materials-ml.layero.app/"
+
 ## Результаты
 
 Сравнительная таблица эффективности моделей (Train/Test RMSE, MAE, R²)
 формируется в БЛОКЕ 5 ноутбука (**Требование 7**). Лучшая модель по Test R²
 используется в веб-приложении.
 
-## Размещение приложения в интернете (бесплатно)
-
-### Streamlit Community Cloud
-
-1. Зарегистрируйтесь на [share.streamlit.io](https://share.streamlit.io) через GitHub.
-2. Нажмите **"New app"**.
-3. Выберите репозиторий `composite-materials-ml`, ветку `main`, файл `app.py`.
-4. Нажмите **"Deploy"**.
-5. Через 2–5 минут приложение доступно по адресу
-   `https://ВАШ_ЛОГИН-composite-materials-ml.streamlit.app`.
-
-**Ограничения бесплатного тарифа:** 1 ГБ RAM, приложение засыпает после 7 дней
-неактивности, требуется публичный репозиторий.
-
-### Альтернатива — Hugging Face Spaces
-
-1. Создайте аккаунт на [huggingface.co](https://huggingface.co).
-2. Создайте новый **Space** → SDK **Streamlit**.
-3. Загрузите `app.py`, `requirements.txt`, `model_artifacts/`.
-4. Приложение автоматически запустится по адресу
-   `https://huggingface.co/spaces/ВАШ_ЛОГИН/название`.
 
 ## Автор
 
